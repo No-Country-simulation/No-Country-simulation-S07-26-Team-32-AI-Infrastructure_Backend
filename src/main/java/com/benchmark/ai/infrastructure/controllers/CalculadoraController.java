@@ -1,52 +1,25 @@
 package com.benchmark.ai.infrastructure.controllers;
 
-import com.benchmark.ai.infrastructure.services.CalculadoraService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/calculadora")
+@RequestMapping("/api")
+@CrossOrigin(origins = {"http://localhost:4200", "http://localhost:5173", "http://localhost:3000"})
 public class CalculadoraController {
 
-    private final CalculadoraService calculadoraService;
-
-    @Autowired
-    public CalculadoraController(CalculadoraService calculadoraService) {
-        this.calculadoraService = calculadoraService;
-    }
-
-    @PostMapping("/guardar")
-    public ResponseEntity<?> guardarCalculo(@RequestBody Map<String, Object> request) {
+    @PostMapping("/calculate")
+    public ResponseEntity<?> calculate(@RequestBody Map<String, Object> payload) {
         try {
-            String email = (String) request.get("email");
-
-            // Usamos BigDecimal para evitar problemas de precisión en BD
-            BigDecimal spend = new BigDecimal(request.get("spend").toString());
-            BigDecimal idle = new BigDecimal(request.get("idle").toString());
-            BigDecimal waste = new BigDecimal(request.get("waste").toString());
-
-            if (email == null || email.trim().isEmpty()) {
-                return ResponseEntity.badRequest().body(Map.of("mensaje", "El email es requerido"));
-            }
-
-            calculadoraService.registrarCalculo(email, spend, idle, waste);
-
-            return ResponseEntity.ok(Map.of(
-                    "mensaje", "Cálculo registrado exitosamente en el funnel"
-            ));
-
+            double a = Double.parseDouble(payload.get("a").toString());
+            double b = Double.parseDouble(payload.get("b").toString());
+            // Simulación simple: si a es spend y b es idle %, el desperdicio estimado es a * (b/100)
+            double result = a * (b / 100.0);
+            return ResponseEntity.ok(Map.of("result", result));
         } catch (Exception e) {
-            e.printStackTrace();
-            return ResponseEntity.internalServerError().body(Map.of(
-                    "mensaje", "Error guardando cálculo: " + e.getMessage()
-            ));
+            return ResponseEntity.badRequest().body(Map.of("error", "Valores de entrada inválidos"));
         }
     }
 }
